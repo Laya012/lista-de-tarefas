@@ -1,0 +1,242 @@
+<html>
+    <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>𝑳𝒊𝒔𝒕𝒂 𝒅𝒆 𝑻𝒂𝒓𝒆𝒇𝒂𝒔 𝑰𝒏𝒕𝒆𝒓𝒂𝒕𝒊𝒗𝒂𝒔</title>
+<style>       
+            /* meu CSS vai aqui */
+@import url('https://fonts.googleapis.com/css2?family=Gravitas+One&display=swap');
+body {
+    font-family: 'Gravitas One', cursive;
+    background-color: #FFF9C4;  
+    background-image: repeating-linear-gradient(
+        #FFECB3 0px,
+        #FFECB3 2px,
+        transparent 2px,
+        transparent 40px
+    );
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+h1 {
+    color: black;
+    text-align: center;
+    font-size: 28px;
+}
+input {
+    width: 70%;
+    padding: 12px;
+    font-size: 16px;
+    border: 2px solid #FFD54F;
+    border-radius: 10px;
+    font-family: 'Gravitas One', cursive;
+}
+button {
+    padding: 12px 20px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Gravitas One', cursive;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);  /* Animação: aumenta 5% */
+}
+
+#btnAdicionar {
+    background-color: #FFD54F;  /* Amarelo pastel */
+    color: black;
+}
+
+#btnLimparTudo {
+    background-color: #64B5F6;  /* Azul pastel */
+    color: black;
+}
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background-color: white;
+    margin: 10px 0;
+    padding: 15px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+li button {
+    padding: 5px 10px;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+.btn-concluir {
+    background-color: #81C784; 
+}
+.btn-remover {
+    background-color: #EF9A9A;  
+}
+
+.btn-editar {
+    background-color: #FFB74D;  
+}
+.concluida {
+    text-decoration: line-through;
+    color: gray;
+    background-color: #E0E0E0;
+}
+p {
+    color: black;
+    text-align: center;
+    margin-top: 20px;
+}
+
+#contador {
+    font-weight: bold;
+    font-size: 20px;
+    color: #FFD54F;
+    background-color: black;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+</style>
+    </head>
+  <body>
+<h1>📋 Lista de Tarefas 📋</h1>
+<input type="text" id="tarefa" placeholder="Digite sua tarefa...">
+<button id="btnAdicionar">Adicionar Tarefa</button>
+<button id="btnLimparTudo">🧹 Limpar todas as tarefas</button>
+<p>Total de tarefas: <span id="contador">0</span></p>
+<ul id="lista"></ul>
+<script>
+function atualizarContador() {
+    let lista = document.getElementById('lista');
+    let contador = document.getElementById('contador');
+    let total = lista.children.length;
+    contador.textContent = total;
+}
+function salvarTarefas() {
+    let lista = document.getElementById('lista');
+    let tarefas = [];
+    for (let item of lista.children) {
+        let texto = item.querySelector('span').textContent;
+        let concluida = item.classList.contains('concluida');
+        tarefas.push({ texto: texto, concluida: concluida });
+    }
+    localStorage.setItem('tarefas', JSON.stringify(tarefas));
+}
+function carregarTarefas() {
+    let tarefasSalvas = localStorage.getItem('tarefas');
+    if (tarefasSalvas) {
+        let tarefas = JSON.parse(tarefasSalvas);
+        for (let tarefa of tarefas) {
+            adicionarTarefaNaLista(tarefa.texto, tarefa.concluida);
+        }
+    }
+}
+
+function adicionarTarefaNaLista(texto, concluida = false) {
+    let lista = document.getElementById('lista');
+    
+    let li = document.createElement('li');
+    
+    let span = document.createElement('span');
+    span.textContent = texto;
+    
+    let divBotoes = document.createElement('div');
+    
+    let btnConcluir = document.createElement('button');
+    btnConcluir.textContent = '✓ Concluir';
+    btnConcluir.className = 'btn-concluir';
+    btnConcluir.onclick = function() {
+        li.classList.toggle('concluida');
+        salvarTarefas();
+    };
+    
+    let btnEditar = document.createElement('button');
+    btnEditar.textContent = '✎ Editar';
+    btnEditar.className = 'btn-editar';
+    btnEditar.onclick = function() {
+        let novoTexto = prompt('Editar tarefa:', span.textContent);
+        if (novoTexto && novoTexto.trim() !== '') {
+            span.textContent = novoTexto.trim();
+            salvarTarefas();
+        }
+    };
+    
+    let btnRemover = document.createElement('button');
+    btnRemover.textContent = '✗ Remover';
+    btnRemover.className = 'btn-remover';
+    btnRemover.onclick = function() {
+        li.remove();
+        atualizarContador();
+        salvarTarefas();
+    };
+    
+    divBotoes.appendChild(btnConcluir);
+    divBotoes.appendChild(btnEditar);
+    divBotoes.appendChild(btnRemover);
+    
+    li.appendChild(span);
+    li.appendChild(divBotoes);
+    
+    if (concluida) {
+        li.classList.add('concluida');
+    }
+    
+    lista.appendChild(li);
+    atualizarContador();
+    salvarTarefas();
+}
+function adicionarTarefa() {
+    let input = document.getElementById('tarefa');
+    let texto = input.value.trim();
+    
+    if (texto === '') {
+        alert('Digite uma tarefa!');
+        return;
+    }
+    
+    adicionarTarefaNaLista(texto);
+    input.value = '';
+    input.focus();
+}
+function limparTodasTarefas() {
+    if (confirm('Tem certeza que quer limpar TODAS as tarefas?')) {
+        let lista = document.getElementById('lista');
+        lista.innerHTML = '';
+        atualizarContador();
+        salvarTarefas();
+    }
+}
+window.onload = function() {
+    carregarTarefas();
+    
+    document.getElementById('btnAdicionar').onclick = adicionarTarefa;
+    document.getElementById('btnLimparTudo').onclick = limparTodasTarefas;
+    
+    document.getElementById('tarefa').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            adicionarTarefa();
+        }
+    });
+};
+
+</script>
+    </body>
+</html>
